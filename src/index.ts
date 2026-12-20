@@ -5,7 +5,7 @@
  *   scheduled  every 10 minutes: refresh recent days, backfill history, decode FIT files
  */
 import { providerFor } from "./auth/provider";
-import { dashboardPreflight } from "./mobile/api";
+import { dashboardOriginAllowed, dashboardPreflight } from "./mobile/api";
 import { runCron } from "./archive/sync";
 import { getMeta, setMeta } from "./archive/store";
 import { createContext } from "./context";
@@ -15,8 +15,20 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const origin = env.PUBLIC_URL?.trim() ? new URL(env.PUBLIC_URL.trim()).origin : url.origin;
-    if (request.method === "OPTIONS" && url.pathname.startsWith("/mcp/mobile/v1/")) return dashboardPreflight(request, env);
-    return providerFor(origin).fetch(request, env, ctx);
+    const browserOAuthRoute = url.pathname === "/register" || url.pathname === "/token";
+    const browserApiRoute = url.pathname.startsWith("/mcp/mobile/v1/");
+    if (request.method === "OPTIONS" && (browserOAuthRoute || browserApiRoute)) return dashboardPreflight(request, env);
+    const response = await providerFor(origin).fetch(request, env, ctx);
+    if ((browserOAuthRoute || browserApiRoute) && dashboardOriginAllowed(request, env)) {
+      const headers = new Headers(response.headers);
+      const allowedOrigin = dashboardOriginAllowed(request, env)!;
+      headers.set("Access-Control-Allow-Origin", allowedOrigin);
+      headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
+      headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      headers.append("Vary", "Origin");
+      return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+    }
+    return response;
   },
 
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
