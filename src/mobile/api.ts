@@ -37,7 +37,7 @@ export function dashboardPreflight(request: Request, env: Env): Response {
     headers: {
       "Access-Control-Allow-Origin": origin,
       "Access-Control-Allow-Headers": "Authorization, Content-Type",
-      "Access-Control-Allow-Methods": "GET, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Max-Age": "600",
       "Vary": "Origin",
     },
