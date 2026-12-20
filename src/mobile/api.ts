@@ -75,7 +75,7 @@ export async function handleDashboardApi(request: Request, env: Env): Promise<Re
     if (activityMatch) {
       const result = await activityData(ctx, {
         activity_id: Number(activityMatch[1]),
-        samples: 0,
+        samples: 120,
         include_route: false,
         include_raw_hidden: false,
       });
