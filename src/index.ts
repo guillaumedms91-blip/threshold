@@ -5,6 +5,7 @@
  *   scheduled  every 10 minutes: refresh recent days, backfill history, decode FIT files
  */
 import { providerFor } from "./auth/provider";
+import { dashboardPreflight } from "./mobile/api";
 import { runCron } from "./archive/sync";
 import { getMeta, setMeta } from "./archive/store";
 import { createContext } from "./context";
@@ -12,7 +13,9 @@ import type { Env } from "./env";
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const origin = env.PUBLIC_URL?.trim() ? new URL(env.PUBLIC_URL.trim()).origin : new URL(request.url).origin;
+    const url = new URL(request.url);
+    const origin = env.PUBLIC_URL?.trim() ? new URL(env.PUBLIC_URL.trim()).origin : url.origin;
+    if (request.method === "OPTIONS" && url.pathname.startsWith("/mcp/mobile/v1/")) return dashboardPreflight(request, env);
     return providerFor(origin).fetch(request, env, ctx);
   },
 
