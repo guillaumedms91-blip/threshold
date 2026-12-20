@@ -82,8 +82,7 @@ export async function handleDashboardApi(request: Request, env: Env): Promise<Re
       return json({ ...result, notes: ctx.notes }, 200, origin);
     }
     return json({ error: "not_found" }, 404, origin);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unexpected server error";
+  } catch {
     return json({ error: "request_failed", message: "Unable to load dashboard data." }, 500, origin);
   }
 }
