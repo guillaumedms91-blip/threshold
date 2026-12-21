@@ -6,9 +6,14 @@
   // global_fetch_strictly_public: required to fetch OAuth Client ID Metadata Documents safely.
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "observability": { "enabled": true },
-  // Database and KV namespace are created for you on first deploy.
-  "d1_databases": [{ "binding": "DB", "database_name": "threshold","database_id": "92279ebe-a97c-47d3-a592-5b69dec939f4" }],
-  "kv_namespaces": [{ "binding": "OAUTH_KV","id": "92812caaf7df49cc88f11466dd741929" }],
+  // Production bindings. Never reuse these IDs in the previews block.
+  "d1_databases": [{ "binding": "DB", "database_name": "threshold", "database_id": "92279ebe-a97c-47d3-a592-5b69dec939f4" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "92812caaf7df49cc88f11466dd741929" }],
+  // Isolated resources used only by Cloudflare Workers Previews.
+  "previews": {
+    "d1_databases": [{ "binding": "DB", "database_name": "threshold-preview", "database_id": "8e37c0ac-a43d-402b-ab8f-697df41ebc98" }],
+    "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "adcd74a2c87540deb27861bfcac36429" }]
+  },
   // Refresh recent days, backfill history, and decode FIT files in small steps.
   "triggers": { "crons": ["*/10 * * * *"] },
   // Keep settings you change in the dashboard (TIMEZONE, PLAN, ...) when a new version deploys.

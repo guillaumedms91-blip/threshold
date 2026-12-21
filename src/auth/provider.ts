@@ -13,6 +13,7 @@
 import { AuthorizationError, CimdFetchError, OAuthProvider, type OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import { MIN_ACCESS_KEY_LENGTH, SERVER_VERSION, type Env } from "../env";
 import { handleMcp } from "../mcp/server";
+import { handleDashboardApi } from "../mobile/api";
 import { serveView } from "../view/page";
 import { consentPage, consentRetryPage, landingPage, messagePage, type SetupStatus } from "./pages";
 
@@ -167,6 +168,8 @@ const apiHandler = {
     }
     const problems = setupProblems(env).filter((p) => !p.startsWith("ACCESS_KEY"));
     if (problems.length) return Response.json({ error: "server_not_configured", problems }, { status: 503 });
+    const path = new URL(request.url).pathname;
+    if (path.startsWith("/mcp/mobile/v1/")) return handleDashboardApi(request, env);
     return handleMcp(request, env);
   },
 };
